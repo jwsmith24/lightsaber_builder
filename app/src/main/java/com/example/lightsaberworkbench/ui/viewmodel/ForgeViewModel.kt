@@ -2,15 +2,20 @@ package com.example.lightsaberworkbench.ui.viewmodel
 
 import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.lightsaberworkbench.domain.model.CrystalColor
 import com.example.lightsaberworkbench.domain.model.EmitterMod
 import com.example.lightsaberworkbench.domain.model.HiltStyle
 import com.example.lightsaberworkbench.domain.model.LightSaber
 import com.example.lightsaberworkbench.domain.model.SaberParts
+import com.example.lightsaberworkbench.domain.repo.InMemoryLightsaberRepo
 import com.example.lightsaberworkbench.domain.usecase.AssembleLightSaberUseCase
+import com.example.lightsaberworkbench.domain.usecase.GetLightsabersUseCase
+import com.example.lightsaberworkbench.domain.usecase.SaveLightsaberUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class ForgeUiState(
     val parts: SaberParts = SaberParts(),
@@ -21,9 +26,13 @@ data class ForgeUiState(
 class ForgeViewModel(
     private val assembleLightSaber: AssembleLightSaberUseCase = AssembleLightSaberUseCase()
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(ForgeUiState())
     val uiState: StateFlow<ForgeUiState> = _uiState
+    private val repository = InMemoryLightsaberRepo()
+    private val saveLightsaber = SaveLightsaberUseCase(repository)
+    private val getLightsabers = GetLightsabersUseCase(repository)
+
+    val savedLightsabers = getLightsabers()
 
     fun onCrystalSelected(color: CrystalColor) {
         _uiState.update {
@@ -47,18 +56,21 @@ class ForgeViewModel(
         val parts = _uiState.value.parts
         val result = assembleLightSaber(parts)
 
-        _uiState.update {
+
             result.fold(
-                onSuccess = { saber -> it.copy(assembledLightSaber = saber, errorMessage = null) },
+                onSuccess = { saber ->
+                    viewModelScope.launch {
+                        saveLightsaber(saber)
+                    }
+                },
                 onFailure = { error ->
-                    it.copy(
-                        assembledLightSaber = null,
-                        errorMessage = error.message ?: "An unknown error occurred"
-                    )
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = error.message ?: "An unknown error occurred"
+                        )
+                    }
+
                 }
             )
         }
     }
-
-
-}

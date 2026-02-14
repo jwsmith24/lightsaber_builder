@@ -1,6 +1,6 @@
 package com.example.lightsaberworkbench.domain.model
 
-enum class CrystalColor { BLUE, GREEN, PURPLE, RED }
+enum class CrystalColor { BLUE, GREEN, YELLOW, RED }
 enum class HiltStyle { TRAINING, KNIGHT, GUARDIAN }
 enum class EmitterMod { NONE, FOCUSED, WIDE, UNSTABLE }
 

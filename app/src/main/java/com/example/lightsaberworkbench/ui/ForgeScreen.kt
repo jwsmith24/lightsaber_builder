@@ -1,10 +1,10 @@
 package com.example.lightsaberworkbench.ui
 
-import android.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
@@ -23,16 +23,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.lightsaberworkbench.domain.model.CrystalColor
 import com.example.lightsaberworkbench.domain.model.EmitterMod
 import com.example.lightsaberworkbench.domain.model.HiltStyle
+import com.example.lightsaberworkbench.domain.model.LightSaber
 import com.example.lightsaberworkbench.ui.viewmodel.ForgeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForgeScreen(viewModel: ForgeViewModel) {
     val uiState by viewModel.uiState.collectAsState()
+    val savedSabers by viewModel.savedLightsabers.collectAsState(initial = emptyList())
     val scrollState = rememberScrollState()
 
     Scaffold(
@@ -92,8 +96,36 @@ fun ForgeScreen(viewModel: ForgeViewModel) {
                 }
             }
 
+            SectionTitle("Saved Lightsabers")
+
+            savedSabers.forEach { SaberEntry(it) }
+
         }
     }
+}
+@Composable
+private fun SaberEntry(saber: LightSaber) {
+
+    val saberColor: Color = when(saber.parts.crystalColor) {
+        CrystalColor.BLUE -> Color.Blue
+        CrystalColor.RED -> Color.Red
+        CrystalColor.GREEN -> Color.Green
+        CrystalColor.YELLOW -> Color.Yellow
+    }
+
+    Row() {
+        Text(
+            text = "${saber.name} - Power: ${saber.stats.power} - Color: ",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+
+        Text(
+            text = saber.parts.crystalColor.name.lowercase().replaceFirstChar { it.uppercase()},
+            color = saberColor,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+
 }
 
 @Composable

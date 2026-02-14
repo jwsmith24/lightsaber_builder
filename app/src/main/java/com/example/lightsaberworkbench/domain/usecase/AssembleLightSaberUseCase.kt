@@ -25,7 +25,7 @@ class AssembleLightSaberUseCase {
         val crystalBoost = when (parts.crystalColor) {
             CrystalColor.BLUE -> SaberStats(1, 1, 1)
             CrystalColor.GREEN -> SaberStats(1, 2, 0)
-            CrystalColor.PURPLE -> SaberStats(2, 0, 1)
+            CrystalColor.YELLOW -> SaberStats(2, 0, 1)
             CrystalColor.RED -> SaberStats(3, -1, 0)
         }
 
